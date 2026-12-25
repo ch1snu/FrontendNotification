@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend</title>
+</head>
+<body>
+  <h1>This is Web Notification</h1>
+  <button onclick="notify()">Check Me?</button>
+  <p id="status"></p>
+
+  <script>
+    async function notify() {
+      const status = document.getElementById('status');
+
+      // 1. ถ้ายังไม่เคยตอบ ให้ถามแล้วรอคำตอบ
+      let permission = Notification.permission;
+      if (permission === 'default') {
+        permission = await Notification.requestPermission();
+      }
+
+      // 2. ไม่ได้รับอนุญาต ก็จบตรงนี้
+      if (permission !== 'granted') {
+        status.textContent = 'ยังไม่ได้รับอนุญาตให้แจ้งเตือน';
+        return;
+      }
+
+      // 3. ลงทะเบียน Service Worker แล้วรอจนพร้อม
+      await navigator.serviceWorker.register('/sw.js');
+      const registration = await navigator.serviceWorker.ready;
+
+      // 4. เด้งแจ้งเตือนผ่าน Service Worker
+      await registration.showNotification('สวัสดี', { body: 'มาจาก Service Worker' });
+      status.textContent = 'ส่งแจ้งเตือนแล้ว';
+    }
+  </script>
+</body>
+</html>
