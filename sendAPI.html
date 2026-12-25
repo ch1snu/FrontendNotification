@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="th">
+<head><meta charset="UTF-8"><title>ส่งแจ้งเตือน</title></head>
+<body>
+  <input id="key" type="password" placeholder="API key">
+  <input id="title" placeholder="Title">
+  <input id="body" placeholder="Body">
+  <button onclick="send()">ส่ง</button>
+  <p id="result"></p>
+  <script>
+    const API_URL = 'https://backendnotification.onrender.com';
+    const $ = (id) => document.getElementById(id);
+
+    async function send() {
+      const res = await fetch(`${API_URL}/api/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': $('key').value },
+        body: JSON.stringify({ title: $('title').value, body: $('body').value })
+      });
+      if (!res.ok) {
+        $('result').textContent = 'ผิดพลาด ' + res.status;
+        return;
+      }
+      const data = await res.json();
+      $('result').textContent = `ส่งสำเร็จ ${data.sent} เครื่อง`;
+    }
+  </script>
+</body>
+</html>
